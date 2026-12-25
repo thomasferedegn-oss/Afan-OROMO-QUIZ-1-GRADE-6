@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade 6 Afan Oromo & Amharic Interactive Quiz</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Fonts: Inter & Noto Sans Ethiopic for crisp Amharic rendering -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Ethiopic', sans-serif;
+    }
+    .amharic {
+      font-family: 'Nyala', 'Noto Sans Ethiopic', 'Inter', sans-serif;
+    }
+    .oromo {
+      font-family: 'Times New Roman', Times, Georgia, serif;
+    }
+    /* Smooth card transitions */
+    .fade-in {
+      animation: fadeIn 0.3s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight">Qormaata Afaan Oromoo Kutaa 6ffaa</h1>
+        <p class="text-xs text-blue-200 amharic">የ6ኛ ክፍል አፋን ኦሮሞ ፈተና (ከአማርኛ አቻ ትርጉም ጋር — 60 ጥያቄዎች)</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <!-- Narrator Toggle & Voice Status -->
+        <button id="narratorToggleBtn" onclick="toggleNarrator()" class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 transition px-3 py-1.5 rounded-full text-xs font-medium border border-white/20" title="Toggle British Female Narrator">
+          <span id="narratorIcon">🔊</span>
+          <span id="narratorLabel">Narrator: ON (UK)</span>
+        </button>
+        <button onclick="openTeacherDashboard()" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold text-xs px-3 py-1.5 rounded-full transition shadow-sm">
+          Teacher Dashboard
+        </button>
+      </div>
+    </div>
+    <!-- Progress Bar -->
+    <div id="progressWrapper" class="hidden w-full bg-blue-950/50 h-1.5">
+      <div id="progressBar" class="bg-emerald-400 h-1.5 transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- Message Toast (No alert/confirm used) -->
+    <div id="toastBox" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2">
+      <span id="toastMessage"></span>
+    </div>
+
+    <!-- SCREEN 1: Welcome & Student Identification -->
+    <section id="startScreen" class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-8 fade-in">
+      <div class="text-center mb-6">
+        <span class="inline-block bg-blue-100 text-blue-800 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-3">Ethiopian Grade 6 Curriculum</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">Interactive Bilingual Assessment</h2>
+        <p class="text-slate-600 amharic text-sm sm:text-base">እንኳን ወደ 6ኛ ክፍል የአፋን ኦሮሞ እና አማርኛ መስተጋብራዊ ፈተና በደህና መጡ።</p>
+      </div>
+
+      <!-- Features Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6 text-center">
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+          <div class="text-xl mb-1">📋</div>
+          <div class="text-xs font-bold text-slate-800">60 Complete Items</div>
+          <div class="text-xs text-slate-500">General, Gemination & Length</div>
+        </div>
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+          <div class="text-xl mb-1">⚡</div>
+          <div class="text-xs font-bold text-slate-800">Instant & Irreversible</div>
+          <div class="text-xs text-slate-500">Immediate Amharic Feedback</div>
+        </div>
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+          <div class="text-xl mb-1">🎙️</div>
+          <div class="text-xs font-bold text-slate-800">UK Female Narrator</div>
+          <div class="text-xs text-slate-500">Read-aloud guidance built in</div>
+        </div>
+      </div>
+
+      <!-- Identification Form -->
+      <div class="bg-blue-50/70 rounded-xl p-5 border border-blue-100 mb-6 space-y-4">
+        <h3 class="text-sm font-bold text-blue-900 uppercase tracking-wide">Student Identification / የተማሪ መለያ መረጃ</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="studentName" class="block text-sm font-semibold text-slate-700 mb-1">Full Name / ሙሉ ስም <span class="text-red-500">*</span></label>
+            <input type="text" id="studentName" placeholder="e.g., Abebe Bikila" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white text-sm" />
+          </div>
+          <div>
+            <label for="studentId" class="block text-sm font-semibold text-slate-700 mb-1">ID Number / መለያ ቁጥር <span class="text-red-500">*</span></label>
+            <input type="text" id="studentId" placeholder="e.g., GR6-0142" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white text-sm" />
+          </div>
+        </div>
+        <p id="idError" class="hidden text-red-600 text-xs font-medium amharic">እባክዎ ፈተናውን ከመጀመርዎ በፊት ሙሉ ስምዎን እና መለያ ቁጥርዎን ያስገቡ። (Please enter both Full Name and ID Number.)</p>
+      </div>
+
+      <button onclick="startQuiz()" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3.5 rounded-xl shadow-md hover:shadow-lg transition text-base flex items-center justify-center gap-2">
+        <span>Start Quiz / ፈተናውን ጀምር</span>
+        <span>→</span>
+      </button>
+    </section>
+
+    <!-- SCREEN 2: Active Quiz -->
+    <section id="quizScreen" class="hidden fade-in">
+      <!-- Status Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2">
+          <span id="sectionBadge" class="bg-indigo-100 text-indigo-800 text-xs font-bold px-3 py-1 rounded-full"></span>
+          <span id="questionCounter" class="text-sm font-bold text-slate-700"></span>
+        </div>
+        <div class="flex items-center gap-3 text-xs font-semibold">
+          <span class="text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">Correct: <span id="liveCorrect">0</span></span>
+          <span class="text-rose-700 bg-rose-50 px-2.5 py-1 rounded-full border border-rose-200">Wrong: <span id="liveWrong">0</span></span>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden mb-5">
+        <!-- Bilingual Question Header -->
+        <div class="p-5 sm:p-6 bg-gradient-to-br from-slate-50 to-blue-50/40 border-b border-slate-200">
+          <div class="flex items-start justify-between gap-3">
+            <div class="space-y-2 flex-grow">
+              <p id="questionAO" class="oromo text-lg sm:text-xl font-bold text-slate-900 leading-snug"></p>
+              <p id="questionAM" class="amharic text-base sm:text-lg font-semibold text-blue-900 leading-relaxed"></p>
+            </div>
+            <button onclick="speakCurrentQuestion()" class="shrink-0 bg-blue-100 hover:bg-blue-200 text-blue-800 p-2.5 rounded-full transition" title="Listen to British Narrator">
+              🔊
+            </button>
+          </div>
+        </div>
+
+        <!-- Clickable Options -->
+        <div id="optionsContainer" class="p-5 sm:p-6 grid grid-cols-1 gap-3">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Instant Feedback & Elaborated Amharic Explanation -->
+        <div id="feedbackBox" class="hidden mx-5 sm:mx-6 mb-5 sm:mb-6 p-4 rounded-xl border text-sm">
+          <div class="flex items-center gap-2 font-bold mb-1.5" id="feedbackTitle"></div>
+          <p id="feedbackExplanation" class="amharic text-slate-800 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- Navigation Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <button id="backBtn" onclick="prevQuestion()" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-sm transition disabled:opacity-40 disabled:cursor-not-allowed">
+          ← Back / ተመለስ
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button id="skipBtn" onclick="skipQuestion()" class="px-5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold text-sm transition border border-amber-300">
+            Jump Next / Skip ⏭
+          </button>
+          <button id="submitBtn" onclick="submitQuiz()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition shadow-md">
+            Submit Quiz ✓
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Question Navigator Grid -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <h4 class="text-xs font-bold text-slate-600 uppercase tracking-wider">Question Navigator (1–60)</h4>
+          <span class="text-xs text-slate-500">Click any number to jump</span>
+        </div>
+        <div id="questionGrid" class="grid grid-cols-10 sm:grid-cols-15 gap-1.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: Results & Email Submission -->
+    <section id="resultScreen" class="hidden fade-in bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-8">
+      <div class="text-center mb-6">
+        <div id="resultEmoji" class="text-5xl mb-2">🎉</div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Quiz Completed!</h2>
+        <p class="text-slate-600 amharic text-sm mt-1">ፈተናውን በተሳካ ሁኔታ አጠናቅቀዋል!</p>
+      </div>
+
+      <!-- Score Summary Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6 text-center">
+        <div class="bg-blue-50 rounded-xl p-4 border border-blue-100">
+          <div class="text-xs text-blue-700 font-semibold">Student</div>
+          <div id="resName" class="text-sm font-bold text-slate-900 truncate mt-1"></div>
+          <div id="resId" class="text-xs text-slate-500"></div>
+        </div>
+        <div class="bg-emerald-50 rounded-xl p-4 border border-emerald-100">
+          <div class="text-xs text-emerald-700 font-semibold">Final Score</div>
+          <div id="resScore" class="text-2xl font-extrabold text-emerald-700 mt-1"></div>
+        </div>
+        <div class="bg-indigo-50 rounded-xl p-4 border border-indigo-100">
+          <div class="text-xs text-indigo-700 font-semibold">Percentage</div>
+          <div id="resPercent" class="text-2xl font-extrabold text-indigo-700 mt-1"></div>
+        </div>
+        <div class="bg-amber-50 rounded-xl p-4 border border-amber-100">
+          <div class="text-xs text-amber-700 font-semibold">Answered</div>
+          <div id="resAnswered" class="text-2xl font-extrabold text-amber-700 mt-1"></div>
+        </div>
+      </div>
+
+      <!-- Email Submission & Actions -->
+      <div class="flex flex-col sm:flex-row gap-3 justify-center mb-6">
+        <button onclick="sendScoreEmail()" class="flex-1 bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 px-5 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-sm">
+          <span>✉️ Send Score to Teacher (mesayferedegn2@gmail.com)</span>
+        </button>
+        <button onclick="openTeacherDashboard()" class="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-3 px-5 rounded-xl shadow-sm transition text-sm">
+          📊 View Teacher Dashboard
+        </button>
+      </div>
+      <div class="text-center">
+        <button onclick="restartQuiz()" class="text-sm text-slate-500 hover:text-slate-800 underline font-medium">
+          Take Quiz Again (New Student)
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: Teacher Summary Dashboard -->
+    <section id="teacherScreen" class="hidden fade-in bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6 border-b border-slate-200 pb-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Teacher Summary Dashboard</h2>
+          <p class="text-xs text-slate-500">All student attempts saved locally in this browser session.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="exportTeacherCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg transition">
+            Export CSV
+          </button>
+          <button onclick="closeTeacherDashboard()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3.5 py-2 rounded-lg transition">
+            Close
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 text-xs uppercase tracking-wider">
+              <th class="p-3 rounded-tl-lg">#</th>
+              <th class="p-3">Full Name</th>
+              <th class="p-3">ID Number</th>
+              <th class="p-3">Score</th>
+              <th class="p-3">Percent</th>
+              <th class="p-3">Date & Time</th>
+            </tr>
+          </thead>
+          <tbody id="teacherTableBody" class="divide-y divide-slate-200">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+      <div id="emptyDashboardMsg" class="text-center py-8 text-slate-400 text-sm hidden">
+        No student submissions recorded yet. Complete the quiz to see results here.
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="text-center text-xs text-slate-400 py-4 border-t border-slate-200 bg-white">
+    Grade 6 Afan Oromo & Amharic Curriculum Assessment • Teacher Email: mesayferedegn2@gmail.com
+  </footer>
+
+  <script>
+    // Complete 60-Item Question Bank (Verbatim from Grade_6_Afan_Oromo_Amharic_60_MCQs-v2.docx)
+    const quizData = [
+      // KUTAA 1: GAAFFILEE WALIIGALAA (1-40)
+      { id: 1, section: "Part 1: General (1–40)", aoQ: "Kanneen armaan gadii keessaa kamtu gocha yeroo ammaa raawwatamaa jiru agarsiisa?", amQ: "ከሚከተሉት ውስጥ በአሁኑ ጊዜ እየተፈጸመ ያለ ድርጊት የሚያሳየው የቱ ነው?", options: { A: "Barattoonni kitaaba dubbisaa jiru. / ተማሪዎቹ መጽሐፍ እያነበቡ ነው።", B: "Barattoonni kaleessa dubbisan. / ተማሪዎቹ ትላንት አነበቡ።", C: "Barattoonni yeroo hundaa dubbisu. / ተማሪዎቹ ሁልጊዜ ያነባሉ።", D: "Barattoonni boru ni dubbisu. / ተማሪዎቹ ነገ ያነባሉ።" }, answer: "A", exp: "ትክክለኛው መልስ A ነው። ‘dubbisaa jiru’ (እያነበቡ ነው) የሚለው ግስ ድርጊቱ በአሁኑ ጊዜ እየተፈጸመ መሆኑን (የአሁን ቀጣይ ጊዜ) ያሳያል።" },
+      { id: 2, section: "Part 1: General (1–40)", aoQ: "Hima 'Boonaan kaleessa gara mana barumsaa deeme.' jedhu keessatti gochimni yoom akka raawwatame agarsiisu kami?", amQ: "‘ቦና ትላንት ወደ ትምህርት ቤት ሄደ።’ በሚለው ዓረፍተ ነገር ውስጥ ድርጊቱ መቼ እንደተፈጸመ የሚያሳየው ቃል የቱ ነው?", options: { A: "Boonaan / ቦና", B: "deeme / ሄደ", C: "kaleessa / ትላንት", D: "mana barumsaa / ትምህርት ቤት" }, answer: "B", exp: "ትክክለኛው መልስ B ነው። በዚህ ጥያቄ ‘deeme’ (ሄደ) የሚለው ግስ ድርጊቱ ባለፈው ጊዜ መፈጸሙን ያመለክታል።" },
+      { id: 3, section: "Part 1: General (1–40)", aoQ: "Jechi 'gammachuu' jedhu hiika walfakkaataa kamiin ibsamuu danda'a?", amQ: "‘ደስታ’ ከሚለው ቃል ጋር ተመሳሳይ ፍቺ ያለው ቃል የቱ ነው?", options: { A: "gadda / ሐዘን", B: "aarii / ቁጣ", C: "boqonnaa qalbii fi qananii / ሐሴት", D: "sodaachuu / ፍርሃት" }, answer: "C", exp: "ትክክለኛው መልስ C ነው። ‘gammachuu’ (ደስታ) የሚለው ቃል ተመሳሳይ ፍቺው ‘ሐሴት’ ወይም የልብ እርካታ ማለት ነው። ሌሎቹ ተቃራኒ ወይም የተለያዩ ስሜቶች ናቸው።" },
+      { id: 4, section: "Part 1: General (1–40)", aoQ: "Faallaan jecha 'dheeraa' jedhuu maali?", amQ: "‘ረጅም’ የሚለው ቃል ተቃራኒ ፍቺ ምንድን ነው?", options: { A: "guddaa / ትልቅ", B: "furdaa / ወፍራም", C: "qallaa / ቀጭን", D: "gabaabaa / አጭር" }, answer: "D", exp: "ትክክለኛው መልስ D ነው። ‘dheeraa’ (ረጅም) የሚለው ቃል ተቃራኒ ፍቺ ‘gabaabaa’ (አጭር) ነው።" },
+      { id: 5, section: "Part 1: General (1–40)", aoQ: "Kanneen keessaa bifa baay'inaa jecha 'muka' jedhuu sirrii kan ta'e kami?", amQ: "‘ዛፍ’ የሚለው ቃል ትክክለኛ የብዙ ቁጥር ቅርጽ የቱ ነው?", options: { A: "mukooti / ዛፍነት", B: "mukiicha / ዛፋማ", C: "mukkeen / ዛፎች", D: "mukattii / ዛፊት" }, answer: "C", exp: "ትክክለኛው መልስ C ነው። በአፋን ኦሮሞ ‘muka’ (ዛፍ) የሚለው ቃል ወደ ብዙ ቁጥር ሲቀየር ‘mukkeen’ (ዛፎች) ይሆናል።" },
+      { id: 6, section: "Part 1: General (1–40)", aoQ: "Afaan Oromoo keessatti jecha 'saree' jedhu murtaa'aa gochuuf maxxantuu kam daballa?", amQ: "በአፋን ኦሮሞ ‘ውሻ’ (saree) የሚለውን ቃል ውሱን ለማድረግ የሚጨመረው ቅጥያ የቱ ነው?", options: { A: "-dha", B: "-oota", C: "-een", D: "-icha" }, answer: "D", exp: "ትክክለኛው መልስ D ነው። ‘-icha’ የሚለው ቅጥያ ነጠላ ስምን ውሱን (definite) ለማድረግ ያገለግላል (ምሳሌ፡ sareen -> saricha / ውሻው)።" },
+      { id: 7, section: "Part 1: General (1–40)", aoQ: "Bakka duwwaa guuti: '_____ kaleessa Finfinnee deemne.'", amQ: "ባዶ ቦታውን ሙሉ፡ ‘_____ ትላንት አዲስ አበባ ሄድን።’", options: { A: "Ani / እኔ", B: "Isheen / እሷ", C: "Nuti / እኛ", D: "Isaan / እነሱ" }, answer: "C", exp: "ትክክለኛው መልስ C ነው። ‘deemne’ (ሄድን) የሚለው ግስ የ1ኛ መደብ ብዙ ቁጥር ስለሆነ ትክክለኛው ተውላጠ ስም ‘Nuti’ (እኛ) ነው።" },
+      { id: 8, section: "Part 1: General (1–40)", aoQ: "Hima 'Bishaan qulqulluu dhuguun fayyaadhaaf barbaachisaadha.' jedhu keessatti hiikni jecha 'qulqulluu' jedhuu maali?", amQ: "‘ንጹሕ ውኃ መጠጣት ለጤና አስፈላጊ ነው።’ በሚለው ዓረፍተ ነገር ውስጥ ‘ንጹሕ’ የሚለው ቃል ፍቺ ምንድን ነው?", options: { A: "kan qorraa ta'e / ቀዝቃዛ የሆነ", B: "kan nama dhukkubsu / የሚያሳምም", C: "xuraa'aa hin taane / ቆሻሻ ያልሆነ", D: "kan diimaa ta'e / ቀይ የሆነ" }, answer: "C", exp: "ትክክለኛው መልስ C ነው። ‘qulqulluu’ (ንጹሕ) ማለት ከቆሻሻ የጸዳ ወይም ቆሻሻ ያልሆነ ማለት ነው።" },
+      { id: 9, section: "Part 1: General (1–40)", aoQ: "Gaaffii booda sirna tuqaalee kamtu kaa'ama?", amQ: "ከጥያቄ ዓረፍተ ነገር መጨረሻ የሚቀመጠው ሥርዓተ ነጥብ የቱ ነው?", options: { A: "Mallattoo gaaffii (?) / የጥያቄ ምልክት (?)", B: "Tuqaa (.) / አራት ነጥብ (።)", C: "Mallattoo raajii (!) / ቃለ አጋኖ (!)", D: "Qoodduu (,) / ነጠላ ሰረዝ (፣)" }, answer: "A", exp: "ትክክለኛው መልስ A ነው። የጥያቄ ዓረፍተ ነገር ሁልጊዜ የሚጠናቀቀው በጥያቄ ምልክት (?) ነው።" },
+      { id: 10, section: "Part 1: General (1–40)", aoQ: "Hima 'Yaa Rabbi, maaloo nu gargaari!' jedhu keessatti mallattoon dhuma irratti argamu maali?", amQ: "‘አምላክ ሆይ እባክህ እርዳን!’ በሚለው ዓረፍተ ነገር መጨረሻ የሚገኘው ምልክት ምንድን ነው?", options: { A: "Mallattoo raajii / ቃለ አጋኖ", B: "Qoodduu / ነጠላ ሰረዝ", C: "Tuqaa lama / ሁለት ነጥብ", D: "Tuqaa / አራት ነጥብ" }, answer: "A", exp: "ትክክለኛው መልስ A ነው። ኃይለኛ ስሜትን፣ ልመናን ወይም አድናቆትን የሚገልጽ ዓረፍተ ነገር መጨረሻ ላይ የሚቀመጠው ምልክት ‘Mallattoo raajii’ (ቃለ አጋኖ ‘!’) ነው።" },
+      { id: 11, section: "Part 1: General (1–40)", aoQ: "Jechi 'deeman' jedhu hundee jechaa isaa kam irraa uumame?", amQ: "‘ሄዱ’ የሚለው ቃል የተመሰረተበት ዋናው የቃል ሥር የቱ ነው?", options: { A: "deemuu- / ሄዶ-", B: "deemi- / ሄደ-", C: "deem- / ሄድ-", D: "deemtu- / ሄዳ-" }, answer: "C", exp: "ትክክለኛው መልስ C ነው። የቃሉ ሥር (root) ቅጥያዎች ሳይጨመሩበት የሚገኘው ‘deem-’ (ሄድ-) ነው።" },
+      { id: 12, section: "Part 1: General (1–40)", aoQ: "Kanneen armaan gadii keessaa kamtu hima ajajaa (ajaja) dha?", amQ: "ከሚከተሉት ውስጥ የትዕዛዝ ዓረፍተ ነገር የቱ ነው?", options: { A: "Har'a baay'ee gammadeera. / ዛሬ በጣም ተደስቻለሁ።", B: "Balbala cufi! / በሩን ዝጋ!", C: "Kaleessa roobeera. / ትላንት ዘንቦ ነበር።", D: "Maqaan kee eenyu? / ስምህ ማን ነው?" }, answer: "B", exp: "ትክክለኛው መልስ B ነው። ‘Balbala cufi!’ (በሩን ዝጋ!) የሚለው ቀጥተኛ ትዕዛዝን የሚያስተላልፍ ዓረፍተ ነገር ነው።" },
+      { id: 13, section: "Part 1: General (1–40)", aoQ: "Aadaa Oromoo keessatti manguddoota kabajuun maaliin ibsama?", amQ: "በኢትዮጵያ ባህል ሽማግሌዎችን ማክበር በምን ይገለጻል?", options: { A: "Jilbeenfachuu fi dubbii isaanii dhaggeeffachuu / በትህትና ማዳመጥና መቀበል", B: "Dura isaanii deemuu / ከፊታቸው መቅደም", C: "Isaan biratti qoosaan taphachuu / ፊታቸው መቀለድ", D: "Sagalee ol kaasanii haasa'uu / ድምፅን ከፍ አድርጎ መናገር" }, answer: "A", exp: "ትክክለኛው መልስ A ነው። በባህላችን ሽማግሌዎችን ማክበር የሚገለጸው ንግግራቸውን በትህትና በማዳመጥና በመቀበል ነው።" },
+      { id: 14, section: "Part 1: General (1–40)", aoQ: "Bakka duwwaa guuti: 'Caalaan barnoota isaatti cimaadha, _____ qabxii olaanaa argate.'", amQ: "ባዶ ቦታውን ሙሉ፡ ‘ጫላ በትምህርቱ ጎበዝ ነው፣ _____ ከፍተኛ ውጤት አመጣ።’", options: { A: "garuu / ነገር ግን", B: "yookiin / ወይም", C: "haa ta'u malee / ቢሆንም", D: "kanaafuu / ስለዚህ" }, answer: "D", exp: "ትክክለኛው መልስ D ነው። ምክንያትና ውጤትን ለማገናኘት ‘kanaafuu’ (ስለዚህ) የሚለውን መስተጻምር እንጠቀማለን።" },
+      { id: 15, section: "Part 1: General (1–40)", aoQ: "Bakka duwwaa guuti: 'Roobni cimaan roobeera, _____ nuti gara dirree taphaa hin deemne.'", amQ: "ባዶ ቦታውን ሙሉ፡ ‘ከባድ ዝናብ ዘንቧል፣ _____ ወደ መጫወቻ ሜዳ አልሄድንም።’", options: { A: "kanaafuu / ስለዚህ", B: "kana malees / ከዚህም ሌላ", C: "akkasumas / እንዲሁም", D: "sababni isaas / ምክንያቱም" }, answer: "A", exp: "ትክክለኛው መልስ A ነው። ዝናብ መዝነቡ ወደ ሜዳ አለመሄድ ውጤትን ስላመጣ ‘kanaafuu’ (ስለዚህ) ትክክለኛው አያያዥ ቃል ነው።" },
+      { id: 16, section: "Part 1: General (1–40)", aoQ: "Faallaan jecha 'jaalala' jedhuu maali?", amQ: "‘ፍቅር’ የሚለው ቃል ተቃራኒ ፍቺ ምንድን ነው?", options: { A: "gammachuu / ደስታ", B: "kabaja / ክብር", C: "nagaa / ሰላም", D: "jibba / ጥላቻ" }, answer: "D", exp: "ትክክለኛው መልስ D ነው። ‘jaalala’ (ፍቅር) የሚለው ቃል ተቃራኒ ፍቺ ‘jibba’ (ጥላቻ) ነው።" },
+      { id: 17, section: "Part 1: General (1–40)", aoQ: "Hima 'Bishaan lubbuu namaa fi bineensotaafis ta'e biqiltootaaf baay'ee barbaachisaadha.' jedhu irraa maal hubanna?", amQ: "‘ውኃ ለሰው፣ ለእንስሳትና ለእጽዋት በጣም አስፈላጊ ነው።’ ከሚለው ዓረፍተ ነገር ምን እንረዳለን?", options: { A: "Biqiltoonni bishaan hin barbaadan. / እጽዋት ውኃ አያስፈልጋቸውም።", B: "Bishaan uumama hundumaaf barbaachisaadha. / ውኃ ለሁሉም ሕያዋን ፍጡራን አስፈላጊ ነው።", C: "Bineensonni bishaan malee jiraatu. / እንስሳት ያለ ውኃ ይኖራሉ።", D: "Bishaan namootaaf qofa fayyada. / ውኃ ለሰዎች ብቻ ይጠቅማል።" }, answer: "B", exp: "ትክክለኛው መልስ B ነው። ዓረፍተ ነገሩ ውኃ ለሰው፣ ለእንስሳትና ለእጽዋት (ለሁሉም ሕያዋን ፍጡራን) አስፈላጊ መሆኑን በግልጽ ያስረዳል።" },
+      { id: 18, section: "Part 1: General (1–40)", aoQ: "Hima 'Sareen gurraattiin sun saffisaan fiigde.' jedhu keessatti jechi maqibsa ta'e kami?", amQ: "‘ያች ጥቁር ውሻ በፍጥነት ሮጠች።’ በሚለው ዓረፍተ ነገር ውስጥ ቅጽል የሆነው ቃል የቱ ነው?", options: { A: "sun / ያች", B: "Sareen / ውሻ", C: "gurraattiin / ጥቁር", D: "fiigde / ሮጠች" }, answer: "C", exp: "ትክክለኛው መልስ C ነው። ቅጽል (maqibsa) ስምን የሚገልጽ ቃል ነው፤ ስለዚህ የውሻዋን ቀለም የሚገልጸው ‘gurraattiin’ (ጥቁር) ቅጽል ነው።" },
+      { id: 19, section: "Part 1: General (1–40)", aoQ: "Hima 'Tolaan barumsa isaa xiyyeeffannoon hordofa.' jedhu keessatti gochibsi kami?", amQ: "‘ቶላ ትምህርቱን በትኩረት ይከታተላል።’ በሚለው ዓረፍተ ነገር ውስጥ ተውሳከ ግስ የሆነው ቃል የቱ ነው?", options: { A: "xiyyeeffannoon / በትኩረት", B: "barumsa / ትምህርቱን", C: "isaa / ይከታተላል", D: "Tolaan / ቶላ" }, answer: "A", exp: "ትክክለኛው መልስ A ነው። ተውሳከ ግስ (gochibsa) ድርጊቱ እንዴት እንደተፈጸመ ይገልጻል፤ ‘xiyyeeffannoon’ (በትኩረት) መከታተሉን ያሳያል።" },
+      { id: 20, section: "Part 1: General (1–40)", aoQ: "Mammaaksi 'Harka tokko hin rukutu.' jedhu ergaa maalii dabarsa?", amQ: "‘አንድ እጅ አያጨበጭብም።’ የሚለው ምሳሌያዊ አነጋገር ምን መልዕክት ያስተላልፋል?", options: { A: "Kophaa hojjechuun gaariidha. / ብቻን መሥራት ይሻላል።", B: "Namoonni wal-lolaniin milkaa'u. / ሰዎች በጠብ ይሳካላቸዋል።", C: "Tokkummaa fi wal-gargaarsi barbaachisaadha. / አንድነትና መተጋገዝ አስፈላጊ ነው።", D: "Hojii dhiisuun bu'aa qaba. / ሥራ መተው ጥቅም አለው።" }, answer: "C", exp: "ትክክለኛው መልስ C ነው። ይህ ምሳሌያዊ አነጋገር የአንድነትንና የመተጋገዝን አስፈላጊነት የሚያስገነዝብ ነው።" },
+      { id: 21, section: "Part 1: General (1–40)", aoQ: "Jechi 'fayyaa' jedhu hiika walfakkaataa kamiin ibsama?", amQ: "‘ጤና’ ከሚለው ቃል ጋር ተመሳሳይ ፍቺ ያለው የቱ ነው?", options: { A: "rakkoo / ችግር", B: "dadhabbii / ድካም", C: "dhukkuba / ሕመም", D: "nageenya qaamaa / ደህንነት" }, answer: "D", exp: "ትክክለኛው መልስ D ነው። ‘fayyaa’ (ጤና) የሚለው ቃል ተመሳሳይ ፍቺ ‘nageenya qaamaa’ (የሰውነት ደህንነት) ነው።" },
+      { id: 22, section: "Part 1: General (1–40)", aoQ: "Bakka duwwaa guuti: 'Isaan boru gara mana kitaabaa ni _____.'", amQ: "ባዶ ቦታውን ሙሉ፡ ‘እነሱ ነገ ወደ ቤተ-መጽሐፍት _____።’", options: { A: "deemu / ይሄዳሉ", B: "deema / ይሄዳል", C: "deemna / እንሄዳለን", D: "deemti / ትሄዳለች" }, answer: "A", exp: "ትክክለኛው መልስ A ነው። ባለቤቱ ‘Isaan’ (እነሱ - ብዙ ቁጥር) ስለሆነ ግሱ ‘deemu’ (ይሄዳሉ) መሆን አለበት።" },
+      { id: 23, section: "Part 1: General (1–40)", aoQ: "Hima 'Inni barataa cimaadha.' jedhu gara baay'inaatti yoo jijjiirru maal ta'a?", amQ: "‘እሱ ጎበዝ ተማሪ ነው።’ የሚለውን ዓረፍተ ነገር ወደ ብዙ ቁጥር ስንቀይረው ምን ይሆናል?", options: { A: "Ani barataa cimaadha. / እኔ ጎበዝ ተማሪ ነኝ።", B: "Isaan barattoota cimoodha. / እነሱ ጎበዝ ተማሪዎች ናቸው።", C: "Nuti barattoota cimoodha. / እኛ ጎበዝ ተማሪዎች ነን።", D: "Isheen barattuu cimtuudha. / እሷ ጎበዝ ተማሪ ናት።" }, answer: "B", exp: "ትክክለኛው መልስ B ነው። ‘እሱ’ ወደ ‘እነሱ’ (Isaan)፣ ‘ተማሪ’ ወደ ‘ተማሪዎች’ (barattoota) እና ‘ጎበዝ’ ወደ ‘cimoodha’ ይቀየራል።" },
+      { id: 24, section: "Part 1: General (1–40)", aoQ: "Kanneen armaan gadii keessaa kamtu qubee dheeraa qaba?", amQ: "ከሚከተሉት የአፋን ኦሮሞ ቃላት ውስጥ ረጅም አናባቢ (dheeraa) ያለው የቱ ነው?", options: { A: "lafa (መሬት)", B: "laafa (ለስላሳ)", C: "gaba (ገበያ)", D: "mana (ቤት)" }, answer: "B", exp: "ትክክለኛው መልስ B ነው። ‘laafa’ የሚለው ቃል ‘aa’ የሚል ረጅም አናባቢ (ድርብ አናባቢ) አለው።" },
+      { id: 25, section: "Part 1: General (1–40)", aoQ: "Jechi 'sodaa' jedhu fi 'soddoota' jedhu keessatti garaagarummaan qubee maali?", amQ: "‘sodaa’ (ፍርሃት) እና ‘soddoota’ (አማቾች) በሚሉት ቃላት ውስጥ ያለው የድምፅ ልዩነት ምንድን ነው?", options: { A: "Garaagarummaa hin qabu / ምንም ልዩነት የለም", B: "Dheerinni sagalee 'oo' / የ ‘oo’ መርዘም", C: "Jabina sagalee 'dd' / የ ‘dd’ መጥበቅ (jabina)", D: "Baay'ina dubbifamaa / የአናባቢ ብዛት" }, answer: "C", exp: "ትክክለኛው መልስ C ነው። በ ‘soddoota’ ውስጥ ‘dd’ ተደራርቦ መጻፉ የድምፅ መጥበቅን (jabina) ያሳያል።" },
+      { id: 26, section: "Part 1: General (1–40)", aoQ: "Faallaan jecha 'barachuu' jedhuu maali?", amQ: "‘መማር’ የሚለው ቃል ተቃራኒ (አቻ ግን ተቃራኒ ተግባር) ፍቺ ምንድን ነው?", options: { A: "barreessuu / መጻፍ", B: "barsiisuu / ማስተማር", C: "dhaggeeffachuu / ማዳመጥ", D: "dubbisuu / ማንበብ" }, answer: "B", exp: "ትክክለኛው መልስ B ነው። ‘barachuu’ (መማር) የሚለው ተግባር ተቃራኒው ‘barsiisuu’ (ማስተማር) ነው።" },
+      { id: 27, section: "Part 1: General (1–40)", aoQ: "Mukeen dhaabuun faayidaa maalii qaba?", amQ: "ዛፎችን መትከል ምን ጥቅም አለው?", options: { A: "Rooba hir'isuu fi lafa gogsuu / ዝናብን መቀነስና መሬትን ማድረቅ", B: "Biyyee dhiqama irraa eeguu fi qilleensa qulqulleessuu / አፈርን ከመሸርሸር መከላከልና አየርን ማጽዳት", C: "Bishaan xuraa'aa uumuu / ቆሻሻ ውኃ መፍጠር", D: "Qilleensa ho'aa dabaluu / ሙቀትን መጨመር" }, answer: "B", exp: "ትክክለኛው መልስ B ነው። ዛፎች አፈርን ከመሸርሸር ይጠብቃሉ እንዲሁም ንጹሕ አየር እንዲኖር ያደርጋሉ።" },
+      { id: 28, section: "Part 1: General (1–40)", aoQ: "Bakka duwwaa guuti: '_____ mana barumsaa dhufte?'", amQ: "ባዶ ቦታውን ሙሉ፡ ‘ወደ ትምህርት ቤት _____ መጣህ?’", options: { A: "Yoom / መቼ", B: "Maaliif / ለምን", C: "Eessaa / ከየት", D: "Eenyu / ማን" }, answer: "A", exp: "ትክክለኛው መልስ A ነው። ‘Yoom’ (መቼ) ጊዜን ለመጠየቅ የሚያገለግል መጠይቃዊ ቃል ነው።" },
+      { id: 29, section: "Part 1: General (1–40)", aoQ: "Bakka duwwaa guuti: 'Kitaabni kun kan _____ ti; maqaan koo irra jira.'", amQ: "ባዶ ቦታውን ሙሉ፡ ‘ይህ መጽሐፍ የ_____ ነው፤ ስሜ ተጽፎበታል።’", options: { A: "isaa / እሱ", B: "koo / እኔ", C: "kee / አንተ", D: "ishee / እሷ" }, answer: "B", exp: "ትክክለኛው መልስ B ነው። ‘ስሜ ተጽፎበታል’ (maqaan koo irra jira) ስለሚል መጽሐፉ የ‘እኔ’ (koo) ነው።" },
+      { id: 30, section: "Part 1: General (1–40)", aoQ: "Namni dhukkubsattoota yaalu eenyu jedhama?", amQ: "ሕመምተኞችን የሚያክም ሰው ማን ይባላል?", options: { A: "Doktera / ሐኪም", B: "Injineera / መሐንዲስ", C: "Qonnaan bulaa / ገበሬ", D: "Barsiisaa / መምህር" }, answer: "A", exp: "ትክክለኛው መልስ A ነው። ሕመምተኞችን የማከም ሙያ ያለው ሰው ሐኪም (Doktera) ይባላል።" },
+      { id: 31, section: "Part 1: General (1–40)", aoQ: "Hima 'Bara dhufu kutaa torbaffaa baranna.' jedhu keessatti jechi 'bara' jedhu maal agarsiisa?", amQ: "‘የሚመጣው ዓመት ሰባተኛ ክፍል እንማራለን።’ በሚለው ዓረፍተ ነገር ውስጥ ‘ዓመት’ የሚለው ቃል ምን ያሳያል?", options: { A: "mana / ቤት", B: "daandii / መንገድ", C: "qalama / ቀለም", D: "waggaa / ጊዜ / ዘመን" }, answer: "D", exp: "ትክክለኛው መልስ D ነው። ‘bara’ (ዓመት) በዚህ አገባብ ‘waggaa’ (ጊዜ / ዘመን) የሚለውን ፍቺ ይይዛል።" },
+      { id: 32, section: "Part 1: General (1–40)", aoQ: "Bakka duwwaa guuti: 'Qalamni minjaala _____ jira.'", amQ: "ባዶ ቦታውን ሙሉ፡ ‘እስክሪብቶው ጠረጴዛው _____ ነው።’", options: { A: "jala / ሥር", B: "bira / አጠገብ", C: "keessa / ውስጥ", D: "irra / ላይ" }, answer: "D", exp: "ትክክለኛው መልስ D ነው። ‘irra’ (ላይ) የቦታ መስተዋድድ ሲሆን እስክሪብቶው በጠረጴዛው ላይ መሆኑን ያሳያል።" },
+      { id: 33, section: "Part 1: General (1–40)", aoQ: "Kanneen armaan gadii keessaa gosa afoolaa hin taane kami?", amQ: "ከሚከተሉት ውስጥ የሥነ-ቃል ዓይነት ያልሆነው የቱ ነው?", options: { A: "Sheekkoo / ተረት", B: "Mammaaksa / ምሳሌያዊ አነጋገር", C: "Gaazexaa / ጋዜጣ", D: "Hibboo / እንቆቅልሽ" }, answer: "C", exp: "ትክክለኛው መልስ C ነው። ጋዜጣ (Gaazexaa) የጽሑፍ ሚዲያ እንጂ ከትውልድ ወደ ትውልድ በቃል የሚተላለፍ የሥነ-ቃል (afoolaa) ዓይነት አይደለም።" },
+      { id: 34, section: "Part 1: General (1–40)", aoQ: "Jechi 'cimaa' jedhu hiika walfakkaataa kamiin bakka bu'uu danda'a?", amQ: "‘ጠንካራ’ የሚለው ቃል በተመሳሳይ ፍቺው በምን ሊተካ ይችላል?", options: { A: "dadhabaa / ደካማ", B: "jabaataa / ብርቱ", C: "laafaa / ለስላሳ", D: "xuraa'aa / ቆሻሻ" }, answer: "B", exp: "ትክክለኛው መልስ B ነው። ‘cimaa’ (ጠንካራ) የሚለው ቃል ተመሳሳይ ፍቺው ‘jabaataa’ (ብርቱ) ነው።" },
+      { id: 35, section: "Part 1: General (1–40)", aoQ: "Keeyyata tokko keessatti himni yaada ijoo qabatu maal jedhama?", amQ: "በአንድ አንቀጽ ውስጥ ዋናውን ሐሳብ የያዘው ዓረፍተ ነገር ምን ይባላል?", options: { A: "Hima ibsaa / ገላጭ ዓረፍተ ነገር", B: "Hima ijoo / መሪ ዓረፍተ ነገር", C: "Hima xumuraa / ማጠቃለያ ዓረፍተ ነገር", D: "Hima gaaffii / ጥያቄ ዓረፍተ ነገር" }, answer: "B", exp: "ትክክለኛው መልስ B ነው። የአንቀጹን ዋና መልዕክት የሚይዘው ዓረፍተ ነገር ‘Hima ijoo’ (መሪ ዓረፍተ ነገር) ይባላል።" },
+      { id: 36, section: "Part 1: General (1–40)", aoQ: "Kanneen armaan gadii keessaa kamtu jecha tishoo dha?", amQ: "ከሚከተሉት ውስጥ ጥምር ቃል የሆነው የቱ ነው?", options: { A: "barumsaa / ትምህርት", B: "kitaaba / መጽሐፍ", C: "mana barumsaa / ትምህርት ቤት", D: "mana / ቤት" }, answer: "C", exp: "ትክክለኛው መልስ C ነው። ጥምር ቃል (jecha tishoo) ከሁለት ቃላት ተዋህዶ የሚፈጠር ነው፤ ‘mana barumsaa’ (ትምህርት ቤት) ከ‘mana’ እና ‘barumsaa’ የተመሰረተ ነው።" },
+      { id: 37, section: "Part 1: General (1–40)", aoQ: "Harka keenya saamunaan dhiqachuun maal irraa nu eega?", amQ: "እጃችንን በሳሙና መታጠብ ከምን ይጠብቀናል?", options: { A: "Dheebuu irraa / ከውኃ ጥም", B: "Beela irraa / ከረሃብ", C: "Dhukkuba daddarbaa irraa / ከተላላፊ በሽታዎች", D: "Hirriba irraa / ከእንቅልፍ" }, answer: "C", exp: "ትክክለኛው መልስ C ነው። እጅን በሳሙና መታጠብ ጀርሞችን በማስወገድ ከተላላፊ በሽታዎች ይጠብቀናል።" },
+      { id: 38, section: "Part 1: General (1–40)", aoQ: "Hima 'Inni kaleessa dhufe.' jedhu gara hiikaa (waakkii) yoo jijjiirru maal ta'a?", amQ: "‘እሱ ትላንት መጣ።’ የሚለውን ዓረፍተ ነገር ወደ አሉታዊ ስንቀይረው ምን ይሆናል?", options: { A: "Inni kaleessa hin dhufa. / እሱ ትላንት ይመጣል።", B: "Inni kaleessa hin dhufne. / እሱ ትላንት አልመጣም።", C: "Inni kaleessa dhufaa jira. / እሱ ትላንት እየመጣ ነው።", D: "Inni kaleessa ni dhufe. / እሱ ትላንት መጥቷል።" }, answer: "B", exp: "ትክክለኛው መልስ B ነው። ያለፈ ጊዜ አዎንታዊ ዓረፍተ ነገር ወደ አሉታዊ ሲቀየር ‘hin ... -ne’ (አል...ም) በመጠቀም ‘Inni kaleessa hin dhufne.’ ይሆናል።" },
+      { id: 39, section: "Part 1: General (1–40)", aoQ: "Faallaan jecha 'dura' jedhuu maali?", amQ: "‘ፊት’ የሚለው ቃል ተቃራኒ ፍቺ ምንድን ነው?", options: { A: "bira / አጠገብ", B: "duuba / ኋላ", C: "ol / ላይ", D: "gadi / ታች" }, answer: "B", exp: "ትክክለኛው መልስ B ነው። ‘dura’ (ፊት) የሚለው ቃል ተቃራኒ ፍቺ ‘duuba’ (ኋላ) ነው።" },
+      { id: 40, section: "Part 1: General (1–40)", aoQ: "Torban tokko keessa guyyoonni meeqa jiru?", amQ: "በአንድ ሳምንት ውስጥ ስንት ቀናት አሉ?", options: { A: "Guyyoota torba / ሰባት ቀናት", B: "Guyyoota shan / አምስት ቀናት", C: "Guyyoota jaha / ስድስት ቀናት", D: "Guyyoota saddeet / ስምንት ቀናት" }, answer: "A", exp: "ትክክለኛው መልስ A ነው። በአንድ ሳምንት ውስጥ ሰባት ቀናት (Guyyoota torba) አሉ።" },
+
+      // KUTAA 2: JABINAA FI LAAFINA SAGALEE (41-50)
+      { id: 41, section: "Part 2: Gemination (41–50)", aoQ: "Kanneen armaan gadii keessaa kamtu hiika 'lakkoofsa / lakkaa'uu' (ለመቁጠር / ማስላት) jedhu qaba?", amQ: "ከሚከተሉት ውስጥ ‘ለመቁጠር / ማስላት’ የሚለውን ፍቺ የሚይዘው ቃል የቱ ነው?", options: { A: "lakka", B: "lafa", C: "laka", D: "lamma" }, answer: "A", exp: "ትክክለኛው መልስ A ነው። ‘lakka’ የሚለው ቃል ‘kk’ ጠብቆ ሲነበብ መቁጠር/ማስላት የሚል ፍቺ ይይዛል።" },
+      { id: 42, section: "Part 2: Gemination (41–50)", aoQ: "Jechi 'soda' fi 'soddoota' jedhan keessatti garaagarummaan maali?", amQ: "በ ‘soda’ (ፍርሃት) እና ‘soddoota’ (አማቾች) መካከል ያለው ልዩነት ምንድን ነው?", options: { A: "Baay'ina qubee / የፊደል ብዛት", B: "Jabina dubbifamaa 'dd' / የተነባቢ ‘dd’ መጥበቅ", C: "Dheerina dubbachiiftuu / የአናባቢ መርዘም", D: "Garaagarummaa hin qabu / ምንም ልዩነት የለም" }, answer: "B", exp: "ትክክለኛው መልስ B ነው። በ ‘soddoota’ ውስጥ ‘dd’ ጠብቆ መነበቡ ትርጉሙን ከፍርሃት ወደ አማቾች ይቀይረዋል።" },
+      { id: 43, section: "Part 2: Gemination (41–50)", aoQ: "Kanneen armaan gadii keessaa kamtu jecha 'baay'ee' (ብዙ/የበዛ) jedhu sirriitti agarsiisa?", amQ: "ከሚከተሉት ውስጥ ትክክለኛው የ‘ብዙ’ አጻጻፍና መጥበቅ የቱ ነው?", options: { A: "baayye", B: "baay'ee", C: "baa'ee", D: "bayee" }, answer: "B", exp: "ትክክለኛው መልስ B ነው። ‘baay'ee’ (ብዙ) የሚለው ቃል በረጅም ‘aa’ እና ‘ee’ እንዲሁም በ hudhaa (’) በትክክል ይጻፋል።" },
+      { id: 44, section: "Part 2: Gemination (41–50)", aoQ: "Jechi 'haadhoo' fi 'haddoo' jedhu keessatti 'haddoo' jechuun maal jechuudha?", amQ: "‘haadhoo’ እና ‘haddoo’ በሚሉት ቃላት ውስጥ ‘haddoo’ ማለት ምን ማለት ነው?", options: { A: "Summii / miidhaa kan qabu / መርዛማ / ጎጂ", B: "Guddaa / ትልቅ", C: "Kan haadhaa / የእናት", D: "Haaraa / አዲስ" }, answer: "A", exp: "ትክክለኛው መልስ A ነው። ‘d’ ተደራርቦ ሲጠብቅ (haddoo) ትርጉሙ መርዛማ/ጎጂ ይሆናል።" },
+      { id: 45, section: "Part 2: Gemination (41–50)", aoQ: "Jechi 'bobaa' (ብብት) jedhu yoo dubbifamaan 'b' jabaa ta'e (bobbaa) hiikni isaa maal ta'a?", amQ: "‘bobaa’ (ብብት) የሚለው ቃል ‘b’ ሲጠብቅ (bobbaa) ፍቺው ምን ይሆናል?", options: { A: "Nyaata / ምግብ", B: "Imala / bahuu / ጉዞ / መውጣት", C: "Rooba / ዝናብ", D: "Ibidda / እሳት" }, answer: "B", exp: "ትክክለኛው መልስ B ነው። ‘bobaa’ (ብብት) የሚለው ቃል ‘b’ ጠብቆ ‘bobbaa’ ሲሆን ጉዞ ወይም መውጣት የሚል ፍቺ ይሰጣል።" },
+      { id: 46, section: "Part 2: Gemination (41–50)", aoQ: "Kanneen keessaa jechi sagalee jabaa (geminated consonant) qabu kami?", amQ: "ከሚከተሉት ውስጥ ጠብቆ የሚነበብ ተነባቢ ድምፅ ያለው ቃል የቱ ነው?", options: { A: "mana", B: "qalama", C: "laga", D: "qonna" }, answer: "D", exp: "ትክክለኛው መልስ D ነው። ‘qonna’ (እርሻ) ውስጥ ‘nn’ ተደራርቦ ጠብቆ የሚነበብ ተነባቢ ነው።" },
+      { id: 47, section: "Part 2: Gemination (41–50)", aoQ: "Bakka duwwaa guuti: 'Qonnaan bulaan _____ qota.'", amQ: "ባዶ ቦታውን ሙሉ፡ ‘ገበሬው _____ ያርሳል።’", options: { A: "qona", B: "qoonna", C: "qoona", D: "qonna / እርሻ (qonna)" }, answer: "D", exp: "ትክክለኛው መልስ D ነው። ገበሬው የሚያርሰው እርሻ ‘qonna’ በድርብ ‘nn’ ይጻፋል።" },
+      { id: 48, section: "Part 2: Gemination (41–50)", aoQ: "Jechi 'goda' (ሸለቆ/ጎጆ) jedhu yoo 'd' jabaate (godda) maal agarsiisa?", amQ: "‘goda’ (ሸለቆ/ጎጆ) የሚለው ቃል ‘d’ ሲጠብቅ (godda) ምን ያሳያል?", options: { A: "Mallattoo / gabbina biyyee / ማዳበሪያ / ምልክት", B: "Laga / ወንዝ", C: "Gaara / ተራራ", D: "Muka / ዛፍ" }, answer: "A", exp: "ትክክለኛው መልስ A ነው። የተነባቢ ‘d’ መጥበቅ (godda) ትርጉሙን ወደ ማዳበሪያ/ምልክት ይቀይረዋል።" },
+      { id: 49, section: "Part 2: Gemination (41–50)", aoQ: "Kanneen armaan gadii keessaa kamtu 'jabaa / walitti qabame' jedhuuf sagalee jabaa qabu dha?", amQ: "ከሚከተሉት ውስጥ ‘ጠንካራ / ተጣብቆ የያዘ’ የሚል ፍቺ ያለው ጠብቆ የሚነበብ ቃል የቱ ነው?", options: { A: "jabba", B: "jaaba", C: "jaba", D: "jaa" }, answer: "A", exp: "ትክክለኛው መልስ A ነው። ‘jabba’ ውስጥ ‘bb’ ጠብቆ የሚነበብ ድምፅ ነው።" },
+      { id: 50, section: "Part 2: Gemination (41–50)", aoQ: "Afaan Oromoo keessatti jechi 'll' (l jabaataa) qabu kami?", amQ: "በአፋን ኦሮሞ ጠብቆ የሚነበብ ‘ll’ ያለው ቃል የቱ ነው?", options: { A: "gaara (ተራራ)", B: "gala", C: "gaala (ግመል)", D: "galla (እንገባለን)" }, answer: "D", exp: "ትክክለኛው መልስ D ነው። ‘galla’ (እንገባለን) ውስጥ ‘ll’ ጠብቆ የሚነበብ ተነባቢ ድምፅ አለ።" },
+
+      // KUTAA 3: DHEERINAA FI GABAABINA DUBBACHIIFTUU (51-60)
+      { id: 51, section: "Part 3: Vowel Length (51–60)", aoQ: "Jechi 'lafa' (መሬት) jedhu fi 'laafa' (ለስላሳ) jedhu keessatti garaagarummaan maali?", amQ: "በ ‘lafa’ (መሬት) እና ‘laafa’ (ለስላሳ) መካከል ያለው ልዩነት የቱ ነው?", options: { A: "Garaagarummaa hin qabu / ምንም ልዩነት የለም", B: "Jabina 'f' / የ ‘f’ መጥበቅ", C: "Baay'ina dubbifamaa / የተነባቢ ብዛት", D: "Dheerina dubbachiiftuu 'aa' / የአናባቢ ‘aa’ መርዘም" }, answer: "D", exp: "ትክክለኛው መልስ D ነው። በ ‘lafa’ (መሬት) እና ‘laafa’ (ለስላሳ) መካከል ያለው ልዩነት የአናባቢው ‘aa’ መርዘም ነው።" },
+      { id: 52, section: "Part 3: Vowel Length (51–60)", aoQ: "Kanneen armaan gadii keessaa kamtu hiika 'ግመል' jedhu qaba?", amQ: "ከሚከተሉት ውስጥ ‘ግመል’ የሚለውን ፍቺ የሚሰጠው ቃል የቱ ነው?", options: { A: "gaala", B: "gaara", C: "gara", D: "gala" }, answer: "A", exp: "ትክክለኛው መልስ A ነው። ‘gaala’ ማለት ግመል ሲሆን ረጅም አናባቢ ‘aa’ አለው።" },
+      { id: 53, section: "Part 3: Vowel Length (51–60)", aoQ: "Kanneen armaan gadii keessaa kamtu hiika 'ተራራ' jedhu qaba?", amQ: "ከሚከተሉት ውስጥ ‘ተራራ’ የሚለውን ፍቺ የሚሰጠው ቃል የቱ ነው?", options: { A: "gara", B: "galla", C: "gala", D: "gaara" }, answer: "D", exp: "ትክክለኛው መልስ D ነው። ‘gaara’ ማለት ተራራ ሲሆን በረጅም ‘aa’ ይጻፋል።" },
+      { id: 54, section: "Part 3: Vowel Length (51–60)", aoQ: "Hima 'Isheen _____ bareedaa bittee.' (እሷ የሚያምር ልብስ ገዛች።) jedhuuf jechi sirriin kami?", amQ: "‘እሷ የሚያምር ልብስ ገዛች።’ ለሚለው ዓረፍተ ነገር ትክክለኛው ቃል የቱ ነው?", options: { A: "waya", B: "ufata", C: "wayaa", D: "uffata" }, answer: "D", exp: "ትክክለኛው መልስ D ነው። ልብስ በአፋን ኦሮሞ ‘uffata’ (በድርብ ‘ff’) ተብሎ በትክክል ይጻፋል።" },
+      { id: 55, section: "Part 3: Vowel Length (51–60)", aoQ: "Jechi 'bira' (አጠገብ) jedhuu fi 'biira' (ቢራ) jedhu keessatti dubbachiiftuun dheeraa argamu isa kam keessatti?", amQ: "በ ‘bira’ (አጠገብ) እና ‘biira’ (ቢራ) መካከል ረጅም አናባቢ የሚገኘው የቱ ውስጥ ነው?", options: { A: "Homtuu hin qabu / በምንም ውስጥ የለም", B: "bira", C: "biira", D: "Lamaanuu keessatti / በሁለቱም ውስጥ" }, answer: "C", exp: "ትክክለኛው መልስ C ነው። ‘biira’ የሚለው ቃል ‘ii’ የሚል ረጅም አናባቢ ይዟል።" },
+      { id: 56, section: "Part 3: Vowel Length (51–60)", aoQ: "Kanneen armaan gadii keessaa kamtu 'dubbachiiftuu dheeraa' (ረጅም አናባቢ) qaba?", amQ: "ከሚከተሉት ውስጥ ረጅም አናባቢ (dheeraa) ያለው ቃል የቱ ነው?", options: { A: "lafa", B: "qalama", C: "gaarii", D: "mana" }, answer: "C", exp: "ትክክለኛው መልስ C ነው። ‘gaarii’ (ጥሩ) ሁለት ረጅም አናባቢዎችን (‘aa’ እና ‘ii’) የያዘ ቃል ነው።" },
+      { id: 57, section: "Part 3: Vowel Length (51–60)", aoQ: "Jechi 'gora' (ዞር በል/ተመለስ) jedhu yoo 'o' dheerate (goora) maal jedhama?", amQ: "‘gora’ (ዞር በል) የሚለው ቃል ‘o’ ሲረዝም (goora) ምን ይባላል?", options: { A: "Bishaan / ውኃ", B: "Daandii / መንገድ", C: "Mana / ቤት", D: "Tulluu / bakka ol ka'aa / መድረክ / ኮረብታ" }, answer: "D", exp: "ትክክለኛው መልስ D ነው። የ‘o’ መርዘም (goora) ትርጉሙን ወደ መድረክ/ኮረብታ ይቀይረዋል።" },
+      { id: 58, section: "Part 3: Vowel Length (51–60)", aoQ: "Bakka duwwaa guuti: '_____ koo na dhukkuba.'", amQ: "ባዶ ቦታውን ሙሉ፡ ‘_____ን ያመኛል።’", options: { A: "Gaala", B: "Gala", C: "Garaa / ሆዴ (Garaa)", D: "Gaara" }, answer: "C", exp: "ትክክለኛው መልስ C ነው። ‘Garaa’ ማለት ሆድ ሲሆን ‘Garaa koo na dhukkuba.’ (ሆዴን ያመኛል።) ማለት ነው።" },
+      { id: 59, section: "Part 3: Vowel Length (51–60)", aoQ: "Jechi 'bara' (ዓመት/ዘመን) jedhu yoo 'a' dheerate (baara) maal ta'a?", amQ: "‘bara’ (ዓመት) የሚለው ቃል ‘a’ ሲረዝም (baara) ምን ይሆናል?", options: { A: "Hiikni isaa hin jijjiiramu / ፍቺው አይቀየርም", B: "Lamaanuu 'ዓመት' jedhu / ሁለቱም ‘ዓመት’ ናቸው", C: "Hiikni isaa ni jijjiirama / ፍቺው ይቀየራል", D: "Garaagarummaa hin qabu / ምንም ልዩነት የለም" }, answer: "C", exp: "ትክክለኛው መልስ C ነው። በአፋን ኦሮሞ አናባቢ ሲረዝም ወይም ሲያጥር የቃሉ ፍቺ ሙሉ በሙሉ ይቀየራል።" },
+      { id: 60, section: "Part 3: Vowel Length (51–60)", aoQ: "Kanneen armaan gadii keessaa jechi 'bishaan' (ውኃ) jedhu sirrii kan ta'e kami?", amQ: "ከሚከተሉት ውስጥ ትክክለኛው የ‘ውኃ’ አፋን ኦሮሞ አጻጻፍ የቱ ነው?", options: { A: "bishan", B: "biishan", C: "biishaan", D: "bishaan" }, answer: "D", exp: "ትክክለኛው መልስ D ነው። የ‘ውኃ’ ትክክለኛው አፋን ኦሮሞ አጻጻፍ ‘bishaan’ (በአንድ ‘i’ እና በረጅም ‘aa’) ነው።" }
+    ];
+
+    // State Variables
+    let currentIndex = 0;
+    let userAnswers = {}; // { questionId: 'A'|'B'|'C'|'D' } -> irreversible once set
+    let studentName = "";
+    let studentId = "";
+    let narratorEnabled = true;
+    let britishVoice = null;
+    let teacherRecords = JSON.parse(localStorage.getItem("gr6_oromo_quiz_records") || "[]");
+
+    // Initialize British Female Voice (Web Speech API)
+    function loadVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      // Prefer British English female voices
+      britishVoice =
+        voices.find(v => /en-GB/i.test(v.lang) && /female|kate|serena|martha|susan|hazel|libby|sonia|google uk english female/i.test(v.name)) ||
+        voices.find(v => /en-GB/i.test(v.lang)) ||
+        voices.find(v => /en/i.test(v.lang)) ||
+        null;
+    }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function speakText(text) {
+      if (!narratorEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        if (britishVoice) utter.voice = britishVoice;
+        utter.lang = 'en-GB';
+        utter.rate = 0.96;
+        utter.pitch = 1.05;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        // Ignore speech errors silently
+      }
+    }
+
+    function toggleNarrator() {
+      narratorEnabled = !narratorEnabled;
+      document.getElementById("narratorIcon").textContent = narratorEnabled ? "🔊" : "🔇";
+      document.getElementById("narratorLabel").textContent = narratorEnabled ? "Narrator: ON (UK)" : "Narrator: OFF";
+      if (!narratorEnabled && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      } else {
+        speakText("British narrator enabled.");
+      }
+    }
+
+    function speakCurrentQuestion() {
+      const q = quizData[currentIndex];
+      speakText(`Question ${q.id}. ${q.aoQ}`);
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      document.getElementById("toastMessage").textContent = msg;
+      box.classList.remove("hidden");
+      setTimeout(() => box.classList.add("hidden"), 3000);
+    }
+
+    function startQuiz() {
+      const nameInput = document.getElementById("studentName").value.trim();
+      const idInput = document.getElementById("studentId").value.trim();
+      const err = document.getElementById("idError");
+
+      if (!nameInput || !idInput) {
+        err.classList.remove("hidden");
+        speakText("Please enter your full name and ID number before starting the quiz.");
+        return;
+      }
+      err.classList.add("hidden");
+      studentName = nameInput;
+      studentId = idInput;
+
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("quizScreen").classList.remove("hidden");
+      document.getElementById("progressWrapper").classList.remove("hidden");
+
+      buildQuestionGrid();
+      renderQuestion();
+      speakText(`Welcome, ${studentName}. Let's begin the Grade 6 Afan Oromo and Amharic quiz. Remember, your answers are irreversible.`);
+    }
+
+    function buildQuestionGrid() {
+      const grid = document.getElementById("questionGrid");
+      grid.innerHTML = "";
+      quizData.forEach((q, idx) => {
+        const btn = document.createElement("button");
+        btn.id = `gridBtn-${idx}`;
+        btn.textContent = q.id;
+        btn.className = "h-8 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-100 transition";
+        btn.onclick = () => {
+          currentIndex = idx;
+          renderQuestion();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function updateGridAndStats() {
+      let correctCount = 0;
+      let wrongCount = 0;
+      quizData.forEach((q, idx) => {
+        const btn = document.getElementById(`gridBtn-${idx}`);
+        if (!btn) return;
+        const ans = userAnswers[q.id];
+        btn.className = "h-8 text-xs font-bold rounded-lg border transition ";
+        if (idx === currentIndex) {
+          btn.className += "ring-2 ring-blue-600 ";
+        }
+        if (!ans) {
+          btn.className += "bg-slate-50 border-slate-200 text-slate-700 hover:bg-blue-50";
+        } else if (ans === q.answer) {
+          correctCount++;
+          btn.className += "bg-emerald-500 border-emerald-600 text-white";
+        } else {
+          wrongCount++;
+          btn.className += "bg-rose-500 border-rose-600 text-white";
+        }
+      });
+
+      document.getElementById("liveCorrect").textContent = correctCount;
+      document.getElementById("liveWrong").textContent = wrongCount;
+      const pct = Math.round((Object.keys(userAnswers).length / quizData.length) * 100);
+      document.getElementById("progressBar").style.width = `${pct}%`;
+    }
+
+    function renderQuestion() {
+      const q = quizData[currentIndex];
+      document.getElementById("sectionBadge").textContent = q.section;
+      document.getElementById("questionCounter").textContent = `Question ${q.id} of ${quizData.length}`;
+      document.getElementById("questionAO").textContent = `${q.id}. ${q.aoQ}`;
+      document.getElementById("questionAM").textContent = `${q.id}. ${q.amQ}`;
+
+      document.getElementById("backBtn").disabled = currentIndex === 0;
+      document.getElementById("skipBtn").disabled = currentIndex === quizData.length - 1;
+
+      const optionsContainer = document.getElementById("optionsContainer");
+      optionsContainer.innerHTML = "";
+      const chosen = userAnswers[q.id];
+      const isLocked = Boolean(chosen);
+
+      ['A', 'B', 'C', 'D'].forEach(letter => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.disabled = isLocked;
+        btn.className = "w-full text-left p-4 rounded-xl border-2 transition flex items-start gap-3 ";
+
+        if (!isLocked) {
+          btn.className += "border-slate-200 bg-white hover:border-blue-500 hover:bg-blue-50 cursor-pointer";
+        } else {
+          btn.className += "cursor-not-allowed ";
+          if (letter === q.answer) {
+            btn.className += "border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold";
+          } else if (letter === chosen && chosen !== q.answer) {
+            btn.className += "border-rose-500 bg-rose-50 text-rose-950";
+          } else {
+            btn.className += "border-slate-100 bg-slate-50 text-slate-400 opacity-75";
+          }
+        }
+
+        const badge = document.createElement("span");
+        badge.className = "shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold ";
+        if (!isLocked) {
+          badge.className += "bg-slate-100 text-slate-700";
+        } else if (letter === q.answer) {
+          badge.className += "bg-emerald-600 text-white";
+        } else if (letter === chosen && chosen !== q.answer) {
+          badge.className += "bg-rose-600 text-white";
+        } else {
+          badge.className += "bg-slate-200 text-slate-500";
+        }
+        badge.textContent = letter;
+
+        const textSpan = document.createElement("span");
+        textSpan.className = "text-sm sm:text-base leading-snug pt-0.5";
+        textSpan.textContent = q.options[letter];
+
+        btn.appendChild(badge);
+        btn.appendChild(textSpan);
+
+        if (!isLocked) {
+          btn.onclick = () => selectAnswer(letter);
+        }
+        optionsContainer.appendChild(btn);
+      });
+
+      const fbBox = document.getElementById("feedbackBox");
+      const fbTitle = document.getElementById("feedbackTitle");
+      const fbExp = document.getElementById("feedbackExplanation");
+
+      if (isLocked) {
+        fbBox.classList.remove("hidden");
+        if (chosen === q.answer) {
+          fbBox.className = "mx-5 sm:mx-6 mb-5 sm:mb-6 p-4 rounded-xl border border-emerald-300 bg-emerald-50 text-sm";
+          fbTitle.innerHTML = `<span class="text-emerald-700">✓ Correct Answer! / ትክክል! (Locked)</span>`;
+        } else {
+          fbBox.className = "mx-5 sm:mx-6 mb-5 sm:mb-6 p-4 rounded-xl border border-rose-300 bg-rose-50 text-sm";
+          fbTitle.innerHTML = `<span class="text-rose-700">✕ Incorrect. Correct Answer is ${q.answer}. (Locked)</span>`;
+        }
+        fbExp.textContent = q.exp;
+      } else {
+        fbBox.classList.add("hidden");
+      }
+
+      updateGridAndStats();
+    }
+
+    function selectAnswer(letter) {
+      const q = quizData[currentIndex];
+      if (userAnswers[q.id]) return; // Irreversible guarantee
+      userAnswers[q.id] = letter;
+      renderQuestion();
+
+      if (letter === q.answer) {
+        speakText("Correct! Well done.");
+      } else {
+        speakText(`That's incorrect. The correct answer is ${q.answer}.`);
+      }
+    }
+
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    }
+
+    function skipQuestion() {
+      if (currentIndex < quizData.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      }
+    }
+
+    function submitQuiz() {
+      let score = 0;
+      quizData.forEach(q => {
+        if (userAnswers[q.id] === q.answer) score++;
+      });
+      const answeredCount = Object.keys(userAnswers).length;
+      const percent = Math.round((score / quizData.length) * 100);
+      const timestamp = new Date().toLocaleString();
+
+      // Save to Teacher Dashboard records
+      const record = {
+        name: studentName,
+        id: studentId,
+        score: score,
+        total: quizData.length,
+        percent: percent,
+        answered: answeredCount,
+        time: timestamp
+      };
+      teacherRecords.unshift(record);
+      localStorage.setItem("gr6_oromo_quiz_records", JSON.stringify(teacherRecords));
+
+      document.getElementById("quizScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.remove("hidden");
+
+      document.getElementById("resName").textContent = studentName;
+      document.getElementById("resId").textContent = `ID: ${studentId}`;
+      document.getElementById("resScore").textContent = `${score} / ${quizData.length}`;
+      document.getElementById("resPercent").textContent = `${percent}%`;
+      document.getElementById("resAnswered").textContent = `${answeredCount} / ${quizData.length}`;
+      document.getElementById("resultEmoji").textContent = percent >= 80 ? "🏆" : percent >= 50 ? "👏" : "📚";
+
+      speakText(`Quiz submitted, ${studentName}. Your final score is ${score} out of ${quizData.length}, which is ${percent} percent.`);
+    }
+
+    function sendScoreEmail() {
+      let score = 0;
+      quizData.forEach(q => {
+        if (userAnswers[q.id] === q.answer) score++;
+      });
+      const percent = Math.round((score / quizData.length) * 100);
+      const subject = encodeURIComponent(`Grade 6 Afan Oromo Quiz Result - ${studentName} (${studentId})`);
+      const body = encodeURIComponent(
+        `Hello Teacher,\n\n` +
+        `Here are the quiz results for Grade 6 Afan Oromo & Amharic Assessment:\n` +
+        `-----------------------------------------\n` +
+        `Student Name: ${studentName}\n` +
+        `Student ID: ${studentId}\n` +
+        `Final Score: ${score} / ${quizData.length} (${percent}%)\n` +
+        `Answered Questions: ${Object.keys(userAnswers).length} / ${quizData.length}\n` +
+        `Date & Time: ${new Date().toLocaleString()}\n` +
+        `-----------------------------------------\n` +
+        `Submitted via Interactive Quiz App.`
+      );
+      window.location.href = `mailto:mesayferedegn2@gmail.com?subject=${subject}&body=${body}`;
+      showToast("Opening email client to send score to mesayferedegn2@gmail.com");
+    }
+
+    function openTeacherDashboard() {
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("quizScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.add("hidden");
+      document.getElementById("teacherScreen").classList.remove("hidden");
+
+      const tbody = document.getElementById("teacherTableBody");
+      const emptyMsg = document.getElementById("emptyDashboardMsg");
+      tbody.innerHTML = "";
+
+      if (teacherRecords.length === 0) {
+        emptyMsg.classList.remove("hidden");
+        return;
+      }
+      emptyMsg.classList.add("hidden");
+      teacherRecords.forEach((rec, i) => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50";
+        tr.innerHTML = `
+          <td class="p-3 font-semibold text-slate-500">${i + 1}</td>
+          <td class="p-3 font-bold text-slate-900">${rec.name}</td>
+          <td class="p-3 text-slate-600">${rec.id}</td>
+          <td class="p-3 font-bold text-emerald-700">${rec.score} / ${rec.total}</td>
+          <td class="p-3"><span class="bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-0.5 rounded-full">${rec.percent}%</span></td>
+          <td class="p-3 text-xs text-slate-500">${rec.time}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function closeTeacherDashboard() {
+      document.getElementById("teacherScreen").classList.add("hidden");
+      if (studentName && studentId && !document.getElementById("resName").textContent) {
+        document.getElementById("quizScreen").classList.remove("hidden");
+      } else if (document.getElementById("resName").textContent) {
+        document.getElementById("resultScreen").classList.remove("hidden");
+      } else {
+        document.getElementById("startScreen").classList.remove("hidden");
+      }
+    }
+
+    function exportTeacherCSV() {
+      if (teacherRecords.length === 0) {
+        showToast("No records to export yet.");
+        return;
+      }
+      let csv = "No,Full Name,ID Number,Score,Total,Percentage,Date & Time\n";
+      teacherRecords.forEach((r, i) => {
+        csv += `${i + 1},"${r.name}","${r.id}",${r.score},${r.total},${r.percent}%,"${r.time}"\n`;
+      });
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "Grade6_AfanOromo_Quiz_Results.csv";
+      link.click();
+      showToast("CSV exported successfully!");
+    }
+
+    function restartQuiz() {
+      currentIndex = 0;
+      userAnswers = {};
+      studentName = "";
+      studentId = "";
+      document.getElementById("studentName").value = "";
+      document.getElementById("studentId").value = "";
+      document.getElementById("resName").textContent = "";
+      document.getElementById("resultScreen").classList.add("hidden");
+      document.getElementById("progressWrapper").classList.add("hidden");
+      document.getElementById("startScreen").classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
